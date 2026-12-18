@@ -5,7 +5,7 @@ program test_nivel2
   use termo_parcela
   implicit none
   integer :: falhas = 0
-  real(wp) :: tp(65), p_ncl, t_ncl, cape, cin, p_nce, p_ne
+  real(wp) :: tp(65), p_ncl, t_ncl, cape, cin, p_nce, p_ne, t_aq(65)
   real(wp), parameter :: p_forte(65) = [ &
        100000.0000000000_wp, 97206.6258921685_wp, 94473.0843382418_wp, 91799.3125404650_wp, &
        89184.8291481240_wp, 86628.8495499635_wp, 84129.7265851881_wp, 81686.0686683464_wp, &
@@ -151,6 +151,14 @@ program test_nivel2
   call cape_cin(p_fraca, t_fraca, td_fraca, cape, cin, p_nce, p_ne)
   call verificar('fraca, padrao: CAPE (J/kg)', abs(cape - 536.0267237874568_wp), 0.05_wp)
   call verificar('fraca, padrao: CIN (J/kg)', abs(cin - -126.9099060089941_wp), 0.05_wp)
+
+  ! ---- sondagem forte com a superficie 2 K mais quente: CIN nula, NCE no NCL.
+  ! O MetPy localiza esse NCL com a temperatura virtual da parcela (ver cape_cin).
+  t_aq = t_forte
+  t_aq(1) = t_aq(1) + 2.0_wp
+  call cape_cin(p_forte, t_aq, td_forte, cape, cin, p_nce, p_ne, modo_metpy=.true.)
+  call verificar('forte +2 K: CAPE (J/kg)', abs(cape - 2304.6607780258837_wp), 0.05_wp)
+  call verificar('forte +2 K: CIN (J/kg)', abs(cin), 0.05_wp)
 
   if (falhas > 0) error stop 'nivel 2: ha testes falhando'
   print '(a)', 'nivel 2: todos os testes passaram'

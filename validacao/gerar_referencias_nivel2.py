@@ -97,3 +97,10 @@ for nome, qv0 in (('forte', 0.014), ('fraca', 0.011)):
     perfil_c = perfil_consistente(p, t[0], td[0]) * units.K
     cape_c, cin_c = mc.cape_cin(P, T, TD, perfil_c)
     print(f'! padrao: perfil no nivel 40 = {float(perfil_c[40].m)!r} | CAPE = {float(cape_c.m)!r} J/kg | CIN = {float(cin_c.m)!r} J/kg')
+
+# Caso com CIN nula: sondagem forte com a superficie 2 K mais quente
+p, t, td = sondagem_wk82(0.014)
+t[0] += 2.0
+P, T, TD = p * units.Pa, t * units.K, td * units.K
+cape, cin = mc.cape_cin(P, T, TD, mc.parcel_profile(P, T[0], TD[0]))
+print(f'! forte +2 K: CAPE = {float(cape.m)!r} J/kg | CIN = {float(cin.m)!r} J/kg')

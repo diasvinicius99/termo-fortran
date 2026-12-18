@@ -130,22 +130,31 @@ contains
   !> (Doswell e Rasmussen, 1994). Mesmas convencoes do MetPy (cape_cin): NCE mais baixo,
   !> NE mais alto, integrais Rd * int (Tvp - Tva) d ln p pela regra do trapezio,
   !> com os cruzamentos de sinal inseridos por interpolacao linear em ln p.
+  !>
+  !> No modo_metpy, o NCL usado para localizar o NCE e o do MetPy (lfc dentro de cape_cin):
+  !> calculado com a temperatura VIRTUAL da parcela na superficie, e por isso mais alto que
+  !> o NCL verdadeiro. A diferenca so aparece quando o NCE coincide com o NCL (CIN nula).
   pure subroutine cape_cin(p, t, td, cape, cin, p_nce, p_ne, modo_metpy)
     real(wp), intent(in)  :: p(:), t(:), td(:)
     real(wp), intent(out) :: cape, cin, p_nce, p_ne
     logical, intent(in), optional :: modo_metpy
-    real(wp) :: tp(size(p)), y(size(p)), rp(size(p)), p_ncl, t_ncl
+    real(wp) :: tp(size(p)), y(size(p)), rp(size(p)), p_ncl, t_ncl, p_ref, t_ref
     real(wp), allocatable :: x(:), d(:)
     integer :: n, k, m
+    logical :: metpy
 
+    metpy = .false.
+    if (present(modo_metpy)) metpy = modo_metpy
     n = size(p)
-    call perfil_parcela(p, t(1), td(1), tp, p_ncl, t_ncl, modo_metpy)
+    call perfil_parcela(p, t(1), td(1), tp, p_ncl, t_ncl, metpy)
     where (p > p_ncl)
       rp = razao_mistura_saturacao(td(1), p(1))  ! parcela nao saturada conserva r
     elsewhere
       rp = razao_mistura_saturacao(tp, p)
     end where
     y = temperatura_virtual(tp, rp) - temperatura_virtual(t, razao_mistura_saturacao(td, p))
+    p_ref = p_ncl
+    if (metpy) call nivel_condensacao(p(1), temperatura_virtual(tp(1), rp(1)), td(1), p_ref, t_ref)
 
     ! serie (ln p, y) com os cruzamentos de zero acrescentados (a partir do 2o nivel)
     allocate(x(0), d(0))
@@ -167,13 +176,13 @@ contains
     ! estiver flutuando acima do NCL, o NCE e o proprio NCL.
     p_nce = ieee_nan()
     do k = 2, m - 1
-      if (d(k) == 0.0_wp .and. d(k + 1) > 0.0_wp .and. exp(x(k)) <= p_ncl) then
+      if (d(k) == 0.0_wp .and. d(k + 1) > 0.0_wp .and. exp(x(k)) <= p_ref) then
         p_nce = exp(x(k))
         exit
       end if
     end do
     if (p_nce /= p_nce) then
-      if (any(y(2:) > 0.0_wp .and. p(2:) <= p_ncl)) p_nce = p_ncl
+      if (any(y(2:) > 0.0_wp .and. p(2:) <= p_ref)) p_nce = p_ref
     end if
     if (p_nce /= p_nce) then
       cape = 0.0_wp

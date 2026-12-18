@@ -8,6 +8,8 @@ description = "Termodinâmica atmosférica em Fortran moderno"
 [build]
 auto-executables = true
 auto-tests = true
+external-modules = ["netcdf"]
+link = ["netcdff", "netcdf"]
 
 [fortran]
 implicit-typing = false
