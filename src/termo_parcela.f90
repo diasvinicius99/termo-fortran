@@ -9,7 +9,7 @@ module termo_parcela
   public :: lambert_w_m1, nivel_condensacao, adiabatica_seca, adiabatica_umida
   public :: perfil_parcela, cape_cin
 
-  real(wp), parameter :: DLNP_MAX = 0.002_wp   !! passo maximo do RK4 em ln p (cerca de 0,2% de p)
+  real(wp), parameter :: DLNP_MAX = 0.01_wp    !! passo maximo do RK4 em ln p (cerca de 1% de p); ver nivel 5
 
 contains
 

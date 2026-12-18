@@ -112,21 +112,30 @@ contains
   end function coluna
 
   !> CAPE, CIN [J/kg] e agua precipitavel [mm] em todas as colunas.
+  !> Nivel 5: as colunas sao independentes, entao o laco e dividido entre threads com OpenMP.
+  !> Sem -fopenmp, as diretivas !$omp sao comentarios e o laco roda em serie.
   subroutine calcular_indices(w, cape, cin, pw, modo_metpy)
     type(dados_wrf), intent(in) :: w
     real(wp), allocatable, intent(out) :: cape(:,:), cin(:,:), pw(:,:)
     logical, intent(in), optional :: modo_metpy
     type(sondagem) :: s
     real(wp) :: p_nce, p_ne
+    logical :: metpy
     integer :: i, j
+    metpy = .false.
+    if (present(modo_metpy)) metpy = modo_metpy
     allocate(cape(w%nx, w%ny), cin(w%nx, w%ny), pw(w%nx, w%ny))
+    ! cada thread recebe sua copia de s, p_nce e p_ne; i e j sao privados por serem indices
+    ! do laco. schedule(dynamic): o custo varia de coluna para coluna (altura do NCL).
+    !$omp parallel do collapse(2) schedule(dynamic, 64) private(s, p_nce, p_ne)
     do j = 1, w%ny
       do i = 1, w%nx
         s = coluna(w, i, j)
-        call s%indices(cape(i, j), cin(i, j), p_nce, p_ne, modo_metpy)
+        call s%indices(cape(i, j), cin(i, j), p_nce, p_ne, metpy)
         pw(i, j) = s%agua_precipitavel()
       end do
     end do
+    !$omp end parallel do
   end subroutine calcular_indices
 
   !> Grava CAPE, CIN e agua precipitavel em NetCDF, com latitude e longitude do WRF.
