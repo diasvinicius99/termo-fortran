@@ -1,0 +1,30 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: gfortran e netCDF-Fortran
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gfortran libnetcdff-dev
+          gfortran --version | head -1
+
+      - uses: fortran-lang/setup-fpm@v9
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Testes (niveis 1 a 4)
+        run: fpm test
+
+      - name: Sondagem IGRA2 de Florianopolis
+        run: fpm run cape_sondagem -- dados/BRM00083899_2022113012.txt 2022 11 30 12
+
+      - name: wrfout sintetico com OpenMP
+        run: OMP_NUM_THREADS=2 fpm run cape_wrf --profile release -- dados/wrfout_sintetico.nc /tmp/indices.nc metpy

@@ -1,5 +1,5 @@
 name = "termo-fortran"
-version = "0.1.0"
+version = "0.5.0"
 license = "MIT"
 author = "Vinícius José Dias"
 maintainer = "Vinícius José Dias"
@@ -8,10 +8,13 @@ description = "Termodinâmica atmosférica em Fortran moderno"
 [build]
 auto-executables = true
 auto-tests = true
-external-modules = ["netcdf"]
-link = ["netcdff", "netcdf"]
 
 [fortran]
 implicit-typing = false
 implicit-external = false
 source-form = "free"
+
+# Metapacotes do fpm (>= 0.12): localizam o netCDF-Fortran e ligam o OpenMP sem flags manuais
+[dependencies]
+netcdf = "*"
+openmp = "*"
