@@ -1,0 +1,15 @@
+name = "termo-fortran"
+version = "0.1.0"
+license = "MIT"
+author = "Vinícius José Dias"
+maintainer = "Vinícius José Dias"
+description = "Termodinâmica atmosférica em Fortran moderno"
+
+[build]
+auto-executables = true
+auto-tests = true
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
