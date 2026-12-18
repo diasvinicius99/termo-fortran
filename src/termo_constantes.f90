@@ -23,4 +23,5 @@ module termo_constantes
   real(wp), parameter, public :: ES0 = 611.2_wp                !! pressao de vapor de saturacao em T0 [Pa]
   real(wp), parameter, public :: G   = 9.80665_wp              !! gravidade padrao [m s-2]
   real(wp), parameter, public :: P0  = 1.0e5_wp                !! pressao de referencia [Pa]
+  real(wp), parameter, public :: RHO_AGUA = 999.97495_wp       !! densidade da agua liquida [kg m-3]
 end module termo_constantes
